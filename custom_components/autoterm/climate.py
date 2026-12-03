@@ -67,7 +67,7 @@ class AutotermClimate(CoordinatorEntity[AutotermCoordinator], ClimateEntity):
 
     _attr_has_entity_name = True
     _attr_translation_key = "heater"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = TEMP_MIN
     _attr_max_temp = TEMP_MAX
     _attr_target_temperature_step = 1.0
@@ -264,7 +264,7 @@ class AutotermClimate(CoordinatorEntity[AutotermCoordinator], ClimateEntity):
         return HVACAction.OFF
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Aktuelle Raumtemperatur.
 
         Priorität:
@@ -288,7 +288,7 @@ class AutotermClimate(CoordinatorEntity[AutotermCoordinator], ClimateEntity):
         return data.get("temp_internal")
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         """Zieltemperatur."""
         return float(self._target_temp)
 
