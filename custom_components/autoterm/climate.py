@@ -67,7 +67,11 @@ class AutotermClimate(CoordinatorEntity[AutotermCoordinator], ClimateEntity):
 
     _attr_has_entity_name = True
     _attr_translation_key = "heater"
+    # Home Assistant 2026.11 renamed the temperature API of climate entities to
+    # native_* (the old names stop working in 2027.11); older versions only know
+    # the old names. Both are provided, Home Assistant prefers the native ones.
     _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = TEMP_MIN
     _attr_max_temp = TEMP_MAX
     _attr_target_temperature_step = 1.0
@@ -291,6 +295,16 @@ class AutotermClimate(CoordinatorEntity[AutotermCoordinator], ClimateEntity):
     def native_target_temperature(self) -> float:
         """Zieltemperatur."""
         return float(self._target_temp)
+
+    @property
+    def current_temperature(self) -> float | None:
+        """Old name of ``native_current_temperature`` (Home Assistant before 2026.11)."""
+        return self.native_current_temperature
+
+    @property
+    def target_temperature(self) -> float:
+        """Old name of ``native_target_temperature`` (Home Assistant before 2026.11)."""
+        return self.native_target_temperature
 
     @property
     def fan_mode(self) -> str:
