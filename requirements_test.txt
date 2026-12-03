@@ -1,0 +1,2 @@
+# Official Home Assistant test plugin; its version is the Home Assistant version.
+pytest-homeassistant
