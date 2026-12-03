@@ -5,6 +5,9 @@
     "@k3mpaxl"
   ],
   "config_flow": true,
+  "dependencies": [
+    "usb"
+  ],
   "documentation": "https://github.com/k3mpaxl/pekaway-ha-autoterm",
   "integration_type": "device",
   "iot_class": "local_polling",
@@ -12,8 +15,5 @@
   "loggers": [
     "custom_components.autoterm"
   ],
-  "requirements": [
-    "pyserial==3.5"
-  ],
-  "version": "2.0.1"
+  "version": "2.0.2"
 }

@@ -1,126 +1,121 @@
-# Autoterm Air 2D — Home Assistant Integration
+<p align="center">
+  <img src="https://raw.githubusercontent.com/k3mpaxl/pekaway-ha-autoterm/main/custom_components/autoterm/brand/icon@2x.png" width="120" alt="Autoterm Air 2D">
+</p>
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%E2%89%A52024.10-blue)](https://www.home-assistant.io/)
+# Autoterm Air 2D for Home Assistant
+
+**Your Autoterm diesel heater as a real thermostat in Home Assistant.**
+
+Switch the heater on and off, choose a temperature or a power level, and let any Home Assistant temperature sensor do the regulating – from the dashboard, from automations, from your phone. It talks to the heater through a USB serial adapter on a Raspberry Pi. One of the [Pekaway VAN PI CORE](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant) integrations.
+
+[![Add to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=k3mpaxl&repository=pekaway-ha-autoterm&category=integration)
+
+[![Release](https://img.shields.io/github/v/release/k3mpaxl/pekaway-ha-autoterm)](https://github.com/k3mpaxl/pekaway-ha-autoterm/releases)
 [![Validate](https://github.com/k3mpaxl/pekaway-ha-autoterm/actions/workflows/validate.yml/badge.svg)](https://github.com/k3mpaxl/pekaway-ha-autoterm/actions/workflows/validate.yml)
-
-Control your **Autoterm Air 2D** parking heater directly from Home Assistant via a USB serial adapter on a Raspberry Pi.
-
-> Part of the [Pekaway VAN PI CORE](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant) integration family.
-
-The protocol was reverse-engineered and documented here:
-[schroeder-robert/autoterm-air-2d-serial-control](https://github.com/schroeder-robert/autoterm-air-2d-serial-control)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%E2%89%A52024.12-blue)](https://www.home-assistant.io/)
 
 ## Features
 
-- **Heater on/off** with target temperature (8–35 °C)
-- **Two operating modes** (preset modes, matching the official Autoterm panels):
-  - **Temperature mode** – heater regulates to the target temperature, fan is adjusted automatically
-  - **Power mode** – heater runs at a fixed power / fan level 1–9, target temperature is ignored
+- **On/off with a target temperature** (8–35 °C)
+- **Temperature mode** – the heater regulates to the target temperature
+- **Power mode** – fixed power level 1–9, the target temperature is ignored
 - **Fan-only mode** – ventilation without combustion
-- **Fan speed / power level** 1–9 (takes effect immediately in both heat and fan-only mode)
-- **Configurable heater temperature source** – which sensor the heater firmware itself uses:
-  - *Control panel* (default) – sensor in the panel
-  - *Heater unit (built-in)* – sensor inside the heater
-  - *External sensor wired to the heater* – hardware sensor attached to the heater
-- **Optional Home Assistant indoor sensor** – any HA temperature sensor can act as a software thermostat. A two-point controller drives the heater setpoint based on this sensor, with configurable hysteresis (default 1.0 °C).
-- **Live status**: Igniting, Heating, Cooling, Standby …
-- **Burn-out protection** – heater cannot be turned off during the first ~4 minutes after ignition
-- **Sensors**: Indoor/outdoor temperature, heater temperature, supply voltage, fan RPM, fuel pump
-- Full **Config Flow UI** – no YAML needed
-- Automatic **pyserial** installation by HA
+- **Any room sensor as the thermostat** – a Zigbee or Bluetooth thermometer where you sit drives the heater (two-point control, adjustable hysteresis)
+- **Live status** – igniting, heating, cooling down, standby …
+- **Burn-out protection** – the heater cannot be switched off during the first ~4 minutes after ignition
+- **Sensors** – indoor and outdoor temperature, heater temperature, supply voltage, fan speed, fuel pump
+- Set up completely in the UI, no YAML
 
-## Prerequisites
+## Why you need it
 
-| | |
-|---|---|
-| **Heater** | Autoterm Air 2D (Planar 2D) |
-| **Adapter** | USB-to-serial adapter (e.g. CH340, CP2102) |
-| **Home Assistant** | ≥ 2024.10 |
+| ❌ Without | ✅ With |
+| :--- | :--- |
+| The heater only listens to its own panel | Start it from the app, a schedule or any automation |
+| Its built-in sensor sits in a locker and misjudges the room | It regulates by the sensor where you actually are |
+| Status only on the panel | Status, voltage and fan speed on the dashboard, with history |
 
-## Installation via HACS
+## Supported hardware
 
-1. **HACS** → **Integrations** → three dots → **Custom repositories**
-2. Enter this repository URL:
-   ```
-   https://github.com/k3mpaxl/pekaway-ha-autoterm
-   ```
-   Category: **Integration**
-3. Search for **Autoterm Air 2D** and install.
-4. Restart Home Assistant.
+| Hardware | Status |
+| :--- | :--- |
+| Autoterm Air 2D (Planar 2D) with a USB serial adapter (e.g. CH340, CP2102) | supported |
+| "Heat + Ventilation" and "Thermostat" modes of the original panels | not supported – use the room-sensor option for the same effect |
 
-## Setup
+Needs Home Assistant 2024.12 or newer.
 
-1. **Settings → Devices & Services → + Add Integration**
-2. Search for **Autoterm Air 2D**
-3. Enter the serial port (e.g. `/dev/ttyUSB0`)
-4. The heater is detected and a Climate entity is created.
+## Quick start
+
+1. Click **Add to HACS** above (or HACS → ⋮ → *Custom repositories* → `https://github.com/k3mpaxl/pekaway-ha-autoterm`, category *Integration*), download, restart Home Assistant.
+2. **Settings → Devices & Services → Add integration → Autoterm Air 2D**.
+3. Enter the serial port (e.g. `/dev/ttyUSB0`). The heater is detected and its climate entity appears.
 
 ## Options
 
-After setup, open the integration and click **Configure** to adjust:
+After setup, open the integration and click **Configure**:
 
 | Option | Default | Description |
-|---|---|---|
-| **Poll interval** | 10 s | How often the heater status is polled (5–60 s) |
-| **Heater temperature source** | Control panel | Which sensor the heater firmware uses when running in Temperature mode: *Control panel*, *Heater unit (built-in)* or *External sensor wired to the heater*. Independent of the optional HA sensor below. |
-| **Indoor temperature sensor (Home Assistant)** | – | Optional HA temperature sensor (e.g. a Zigbee / BLE thermometer in the living space) used as a software thermostat. When set, Home Assistant drives the heater setpoint based on this sensor. |
-| **Hysteresis** | 1.0 °C | Allowed deviation from the target before the HA thermostat switches state (0.1–5.0 °C). Only used when the HA indoor sensor is configured. |
+| :--- | :--- | :--- |
+| **Poll interval** | 10 s | How often the heater status is read (5–60 s) |
+| **Heater temperature source** | Control panel | Which sensor the heater firmware itself uses in temperature mode: *Control panel*, *Heater unit (built-in)* or *External sensor wired to the heater*. Independent of the optional Home Assistant sensor below. |
+| **Indoor temperature sensor (Home Assistant)** | – | Optional Home Assistant temperature sensor used as a software thermostat. When set, Home Assistant drives the heater setpoint from this sensor. |
+| **Hysteresis** | 1.0 °C | Allowed deviation from the target before the software thermostat switches (0.1–5.0 °C). Only used with the Home Assistant sensor. |
 
-### How the modes interact with the sensor options
+### How the modes work with the sensor options
 
-- **Temperature mode + no HA sensor** – heater regulates autonomously using the configured *heater temperature source*.
-- **Temperature mode + HA sensor** – HA reads the sensor and switches the heater's internal setpoint between minimum and maximum around the target, giving you a real indoor thermostat regardless of where the heater is mounted.
-- **Power mode** – heater runs at the selected fan/power level 1–9. Both the target temperature and the temperature source are ignored by the firmware. The HA thermostat is not used in this mode.
+- **Temperature mode, no Home Assistant sensor** – the heater regulates on its own with the configured *heater temperature source*.
+- **Temperature mode, with Home Assistant sensor** – Home Assistant reads the sensor and switches the heater's internal setpoint between minimum and maximum around your target: a real indoor thermostat wherever the heater is mounted.
+- **Power mode** – the heater runs at the selected power level 1–9. Target temperature and temperature source are ignored by the firmware, and the software thermostat is not used.
 
-## Usage examples
+## Examples
 
-Switch to power mode at level 7:
-
-```yaml
-service: climate.set_preset_mode
-target:
-  entity_id: climate.parking_heater
-data:
-  preset_mode: power
-
-service: climate.set_fan_mode
-target:
-  entity_id: climate.parking_heater
-data:
-  fan_mode: "7"
-```
-
-Switch back to temperature mode at 21 °C:
+Power mode at level 7:
 
 ```yaml
-service: climate.set_preset_mode
-target:
-  entity_id: climate.parking_heater
-data:
-  preset_mode: temperature
-
-service: climate.set_temperature
-target:
-  entity_id: climate.parking_heater
-data:
-  temperature: 21
+actions:
+  - action: climate.set_preset_mode
+    target:
+      entity_id: climate.autoterm_air_2d_parking_heater
+    data:
+      preset_mode: power
+  - action: climate.set_fan_mode
+    target:
+      entity_id: climate.autoterm_air_2d_parking_heater
+    data:
+      fan_mode: "7"
 ```
+
+Back to temperature mode at 21 °C:
+
+```yaml
+actions:
+  - action: climate.set_preset_mode
+    target:
+      entity_id: climate.autoterm_air_2d_parking_heater
+    data:
+      preset_mode: temperature
+  - action: climate.set_temperature
+    target:
+      entity_id: climate.autoterm_air_2d_parking_heater
+    data:
+      temperature: 21
+```
+
+## Good to know
+
+- Only the **Autoterm Air 2D** (Planar 2D) is supported.
+- After ignition the heater **cannot be turned off for ~4 minutes** (burn-out protection).
+- The **USB serial adapter must stay connected**.
+- *External sensor wired to the heater* only works if a hardware sensor is really connected to the heater unit.
 
 ## Removal
 
-1. **Settings → Devices & Services** → click the Autoterm integration
-2. Click **Delete**
-3. Optionally uninstall via HACS
+1. **Settings → Devices & Services** → open the Autoterm integration → **Delete**.
+2. Optionally uninstall it in HACS.
 
-## Known Limitations
+## Credits
 
-- Only the **Autoterm Air 2D** (Planar 2D) is supported.
-- A **minimum run time of ~4 minutes** applies after ignition (burn-out protection) — the heater cannot be turned off during this time.
-- The **USB serial adapter must remain connected** for communication.
-- The "Heat + Ventilation" and "Thermostat" firmware modes of the original Autoterm panels are not yet supported; use the HA indoor sensor option for equivalent behaviour.
-- Selecting **External sensor wired to the heater** only works if a hardware sensor is actually connected to the heater unit.
+The serial protocol was reverse-engineered and documented by [schroeder-robert/autoterm-air-2d-serial-control](https://github.com/schroeder-robert/autoterm-air-2d-serial-control).
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT – see [LICENSE](./LICENSE).
